@@ -1,0 +1,32 @@
+/* SIVETU – Mi universidad (Administrador Local): ficha de la universidad y facultades con sus carreras */
+.mu-ficha-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+.mu-nombre { margin: 0 0 .4rem; font-size: 1.45rem; }
+.mu-sub { color: var(--sv-muted); margin-right: .5rem; font-size: .9rem; }
+.mu-cifras { display: flex; gap: .75rem; }
+.mu-cifra { display: flex; flex-direction: column; align-items: center; min-width: 6.5rem; padding: .7rem 1rem; background: var(--sv-bg); border-radius: 10px; }
+.mu-cifra strong { font-size: 1.6rem; line-height: 1.2; color: var(--sv-navy); }
+.mu-cifra span { color: var(--sv-muted); font-size: .8rem; }
+
+.mu-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--sv-border); }
+.mu-datos dt { color: var(--sv-muted); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-bottom: .2rem; }
+.mu-datos dt i { color: var(--sv-blue); margin-right: .25rem; }
+.mu-datos dd { margin: 0; color: var(--sv-navy); font-weight: 500; overflow-wrap: anywhere; }
+
+/* Facultades */
+.mu-facultad { border: 1px solid var(--sv-border); border-radius: var(--sv-radius); margin-top: 1.1rem; background: #fff; overflow: hidden; }
+.mu-fac-cab { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .9rem 1.1rem; background: #F8FAFC; border-bottom: 1px solid var(--sv-border); }
+.mu-fac-nombre { margin: 0 0 .15rem; font-size: 1.05rem; color: var(--sv-navy); display: flex; align-items: center; gap: .45rem; }
+.mu-fac-nombre i { color: var(--sv-blue); }
+.mu-fac-rector { color: var(--sv-muted); font-size: .85rem; }
+.mu-acciones { display: flex; gap: .4rem; flex-wrap: wrap; }
+.mu-fac-cuerpo { padding: 1rem 1.1rem 1.1rem; }
+.mu-carreras-cab { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .75rem; color: var(--sv-navy); }
+.mu-btn-chico { padding: .4rem .8rem; font-size: .8rem; }
+.mu-sin-carreras { margin: 0; color: var(--sv-muted); font-size: .88rem; }
+.mu-contexto { margin: -.5rem 0 1rem; color: var(--sv-muted); font-size: .88rem; }
+.mu-contexto i { color: var(--sv-blue); }
+
+@media (max-width: 575.98px) {
+    .mu-cifras { width: 100%; }
+    .mu-cifra { flex: 1; }
+}

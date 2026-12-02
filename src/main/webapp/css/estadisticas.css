@@ -1,0 +1,70 @@
+/* SIVETU – estadísticas de los administradores (General y Local) */
+.es-encabezado { margin-bottom: 1.25rem; }
+.es-encabezado .titulo-seccion { margin-bottom: .35rem; }
+.es-nota { margin: 0; color: var(--sv-muted); font-size: .85rem; }
+.es-bloque { background: #fff; border: 1px solid var(--sv-border); border-radius: var(--sv-radius); box-shadow: var(--sv-shadow); padding: 1.4rem; margin-bottom: 1.4rem; }
+.es-bloque-cab { margin-bottom: 1rem; }
+.es-bloque-cab h3 { font-size: 1.05rem; margin: 0 0 .2rem; display: flex; align-items: center; gap: .5rem; }
+.es-bloque-cab h3 i { color: var(--sv-blue); }
+.es-bloque-cab p { margin: 0; color: var(--sv-muted); font-size: .85rem; }
+
+/* Colores por estado del título */
+.es-e-Pendiente { background: #F59E0B; }
+.es-e-Devuelto  { background: #F97316; }
+.es-e-Firmado   { background: #16A34A; }
+.es-e-Emitido   { background: #0D9488; }
+.es-e-Anulado   { background: #DC2626; }
+.es-punto { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; flex: 0 0 auto; }
+
+/* Bloque principal: títulos */
+.es-titulos-cuerpo { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
+.es-total { flex: 0 0 auto; min-width: 9rem; padding: .5rem 1.5rem .5rem 0; border-right: 1px solid var(--sv-border); }
+.es-total strong { display: block; font-size: 3rem; line-height: 1; color: var(--sv-navy); }
+.es-total span { color: var(--sv-muted); font-size: .85rem; }
+.es-distribucion { flex: 1; min-width: 18rem; }
+.es-barra { display: flex; height: .9rem; border-radius: 999px; overflow: hidden; background: #E2E8F0; }
+.es-barra span { display: block; height: 100%; }
+.es-vacio { color: var(--sv-muted); margin: 0; }
+.es-estados { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .75rem; margin-top: 1rem; }
+.es-estado { display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; background: var(--sv-bg); border-radius: 10px; font-size: .85rem; }
+.es-estado strong { color: var(--sv-navy); font-size: 1.1rem; }
+.es-ayuda { margin: .9rem 0 0; color: var(--sv-muted); font-size: .78rem; line-height: 1.5; }
+
+/* Resumen y roles */
+.es-fila { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.4rem; }
+.es-fila .es-bloque { margin-bottom: 1.4rem; }
+.es-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; }
+.es-cifra { display: flex; flex-direction: column; gap: .1rem; padding: .9rem 1rem; background: var(--sv-bg); border-radius: 10px; }
+.es-cifra i { color: var(--sv-blue); font-size: 1.15rem; }
+.es-cifra strong { font-size: 1.6rem; line-height: 1.2; color: var(--sv-navy); }
+.es-cifra span { color: var(--sv-muted); font-size: .8rem; }
+.es-roles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.es-roles li { display: flex; justify-content: space-between; align-items: center; padding: .7rem 0; border-bottom: 1px solid #EEF2F6; }
+.es-roles li:last-child { border-bottom: 0; }
+.es-roles strong { font-size: 1.1rem; color: var(--sv-navy); }
+
+/* Tabla por universidad */
+.es-uni { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; min-width: 11rem; }
+.es-resalte { font-weight: 700; color: var(--sv-navy); background: #F8FAFC; }
+.es-cero { color: #CBD5E1; }
+.es-total-fila td { font-weight: 700; background: #F1F5F9; color: var(--sv-navy); border-top: 2px solid var(--sv-border); }
+.tabla-clientes th .es-punto { margin-right: .2rem; }
+
+@media (max-width: 991.98px) {
+    .es-fila, .es-fila-pareja { grid-template-columns: 1fr; }
+    .es-total { border-right: 0; padding-right: 0; }
+}
+
+/* Administrador Local: cifras de títulos y barras por carrera / año */
+.es-cifras-titulos { margin-top: 1.25rem; }
+.es-fila-pareja { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.es-barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+.es-barras li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr 2.5rem; align-items: center; gap: .75rem; font-size: .85rem; }
+.es-barras-etiqueta { color: var(--sv-text); overflow-wrap: anywhere; }
+.es-barras-pista { display: block; height: .7rem; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+.es-barras-relleno { display: block; height: 100%; background: var(--sv-blue); border-radius: 999px; }
+.es-barras strong { text-align: right; color: var(--sv-navy); }
+@media (max-width: 991.98px) {
+    .es-fila-pareja { grid-template-columns: 1fr; }
+    .es-barras li { grid-template-columns: minmax(6rem, 9rem) 1fr 2.5rem; }
+}

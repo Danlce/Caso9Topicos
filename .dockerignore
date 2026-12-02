@@ -1,0 +1,15 @@
+target/
+bin/
+.git/
+.settings/
+.classpath
+.project
+.idea/
+.vscode/
+docs/
+metricas/
+seguridad/
+database/
+exit
+*.zip
+*.rar

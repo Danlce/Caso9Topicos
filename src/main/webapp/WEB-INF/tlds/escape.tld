@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- V01 (XSS): función esc:js para datos dentro de textos JavaScript en atributos HTML (onclick). -->
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+    <tlib-version>1.0</tlib-version>
+    <short-name>esc</short-name>
+    <uri>/WEB-INF/tlds/escape.tld</uri>
+    <function>
+        <name>js</name>
+        <function-class>com.example.proyecto.seguridad.Escape</function-class>
+        <function-signature>java.lang.String js(java.lang.Object)</function-signature>
+    </function>
+</taglib>

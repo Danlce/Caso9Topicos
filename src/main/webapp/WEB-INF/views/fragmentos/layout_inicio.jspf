@@ -1,0 +1,29 @@
+<%-- Abre el panel: barra lateral + encabezado superior + area de contenido.
+     La pagina define antes <c:set var="tituloPagina" .../>. Se cierra con layout_fin.jspf.
+     La barra lateral es un <header> con <nav> (el menu solo se muestra si la cuenta no tiene contrasena temporal). --%>
+<c:set var="raizLayout" value="${pageContext.request.contextPath}"/>
+<c:set var="enCambioClave" value="${debeCambiarClave or sessionScope.debeCambiarClave}"/>
+<div class="app">
+    <header class="sidebar" id="barraLateral">
+        <a class="sidebar-marca" href="${raizLayout}${sessionScope.tipoUsuario eq 'Graduado' ? '/mi-portal' : '/home'}">
+            <span class="marca-logo"><i class="bi bi-mortarboard-fill"></i></span>
+            <span><strong>SIVETU</strong><small>Sistema Digital de T&iacute;tulos Universitarios</small></span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Navegaci&oacute;n principal">
+            <%-- Con contrase&ntilde;a temporal solo puede usar Perfil: no se muestra el menu --%>
+            <c:if test="${not enCambioClave}">
+                <%@ include file="menu.jspf" %>
+            </c:if>
+        </nav>
+    </header>
+    <div class="sidebar-fondo" id="fondoBarra"></div>
+    <div class="app-main">
+        <div class="topbar">
+            <button type="button" class="btn-menu" id="botonMenu" aria-label="Abrir men&uacute;" aria-controls="barraLateral"><i class="bi bi-list"></i></button>
+            <div class="topbar-titulo"><c:out value="${tituloPagina}"/></div>
+            <a class="topbar-usuario" href="${raizLayout}/perfil" title="Mi perfil">
+                <span class="avatar"><i class="bi bi-person-fill"></i></span>
+                <span class="datos"><strong><c:out value="${sessionScope.correo}"/></strong><small><c:out value="${sessionScope.tipoUsuario}"/></small></span>
+            </a>
+        </div>
+        <div class="app-content">

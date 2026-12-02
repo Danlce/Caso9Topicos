@@ -1,0 +1,40 @@
+/* SIVETU – variables, tipografía y estilos generales (se carga en todas las pantallas) */
+:root {
+    --sv-navy: #102A43;
+    --sv-navy-2: #1B3A57;
+    --sv-blue: #2563EB;
+    --sv-blue-dark: #1D4ED8;
+    --sv-teal: #0D9488;
+    --sv-bg: #F1F5F9;
+    --sv-white: #FFFFFF;
+    --sv-text: #334155;
+    --sv-muted: #64748B;
+    --sv-border: #E2E8F0;
+    --sv-ok-bg: #DCFCE7;  --sv-ok: #166534;
+    --sv-err-bg: #FEE2E2; --sv-err: #991B1B;
+    --sv-warn-bg: #FEF3C7; --sv-warn: #92400E;
+    --sv-info-bg: #DBEAFE; --sv-info: #1E40AF;
+    --sv-radius: 0.75rem;
+    --sv-shadow: 0 1px 3px rgba(16, 42, 67, .08);
+    --sv-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+/* Escala general: el diseño se ve a 100% como antes a 90% (verificar.css la restablece al 100%). */
+html { font-size: 90%; scroll-behavior: smooth; }
+body {
+    margin: 0;
+    font-family: var(--sv-font);
+    font-size: .95rem;
+    line-height: 1.55;
+    color: var(--sv-text);
+    background: var(--sv-bg);
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { color: var(--sv-navy); font-weight: 700; letter-spacing: -.01em; }
+a { color: var(--sv-blue); }
+a:hover { color: var(--sv-blue-dark); }
+.oculto { display: none !important; }
+:focus-visible { outline: 2px solid var(--sv-blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+}

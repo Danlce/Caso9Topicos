@@ -1,0 +1,23 @@
+/* SIVETU – dashboard principal */
+.bienvenida {
+    display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
+    background: linear-gradient(120deg, var(--sv-navy) 0%, #1E4E79 100%);
+    color: #E2E8F0; border-radius: 1rem; padding: 1.75rem 2rem; margin-bottom: 1.75rem;
+}
+.bienvenida h2 { color: #fff; font-size: 1.6rem; margin: 0 0 0.25rem; }
+.bienvenida p { margin: 0.25rem 0; max-width: 40rem; }
+.bienvenida-etiqueta { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #93C5FD; }
+.bienvenida-correo { color: #BFDBFE; font-size: .9rem; }
+.bienvenida-icono { font-size: 5rem; color: rgba(255,255,255,.18); flex: 0 0 auto; }
+.accesos-titulo { font-size: 1.05rem; margin: 0 0 0.875rem; }
+.accesos { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.375rem, 1fr)); gap: 1rem; }
+.acceso {
+    display: flex; flex-direction: column; gap: 0.25rem; padding: 1.25rem; background: #fff;
+    border: 1px solid var(--sv-border); border-radius: var(--sv-radius); box-shadow: var(--sv-shadow);
+    text-decoration: none; color: var(--sv-muted); transition: border-color .15s, transform .15s;
+}
+.acceso:hover { border-color: var(--sv-blue); transform: translateY(-2px); color: var(--sv-muted); }
+.acceso i { font-size: 1.5rem; color: var(--sv-blue); }
+.acceso strong { color: var(--sv-navy); font-size: 1rem; }
+.acceso span { font-size: .85rem; }
+@media (max-width: 575.98px) { .bienvenida { padding: 1.375rem 1.25rem; } .bienvenida-icono { display: none; } }

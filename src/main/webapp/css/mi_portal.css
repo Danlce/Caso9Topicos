@@ -1,0 +1,17 @@
+/* SIVETU – portal del graduado */
+.mp-cabecera h1 { font-size: 1.5rem; margin: 0 0 0.375rem; }
+.mp-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(21.25rem, 1fr)); gap: 1.125rem; margin-top: 1.125rem; }
+.mp-titulo { display: flex; flex-direction: column; }
+.mp-fila { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.625rem; margin-bottom: 0.25rem; }
+.mp-fila h2 { margin: 0; font-size: 1.05rem; }
+.mp-nota { color: var(--sv-muted); font-size: .85rem; margin: 0.375rem 0 0.75rem; }
+.mp-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; }
+.mp-vacio { text-align: center; margin-top: 1.125rem; }
+.mp-enlace { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.mp-enlace label { width: 100%; font-weight: 600; font-size: .85rem; color: var(--sv-navy); }
+.mp-enlace input { flex: 1; min-width: 12.5rem; }
+.mp-copiado { color: var(--sv-ok); font-weight: 600; font-size: .85rem; }
+
+/* Visor del título firmado (Ver título) */
+.modal-content.mp-visor { max-width: 62rem; height: 92vh; display: flex; flex-direction: column; }
+.mp-visor iframe { flex: 1; width: 100%; border: 1px solid var(--sv-border); border-radius: 0.5rem; background: #fff; }

@@ -1,0 +1,41 @@
+<%-- Fragmento en ASCII (entidades HTML): se incluye en paginas UTF-8 sin depender de su codificacion. --%>
+<%-- Menu de la barra lateral segun el rol (se incluye en todas las pantallas internas).
+     Los permisos reales se validan en el servidor (AccesoInterceptor); este menu solo
+     muestra las opciones de cada rol. El boton real de cerrar sesion esta en Perfil. --%>
+<c:set var="rolMenu" value="${sessionScope.tipoUsuario}"/>
+<c:set var="raiz" value="${pageContext.request.contextPath}"/>
+<c:set var="uriActual" value="${requestScope['jakarta.servlet.forward.request_uri']}"/>
+<ul class="nav-lista">
+    <c:choose>
+        <c:when test="${rolMenu eq 'Graduado'}">
+            <li><a class="nav-item ${uriActual eq raiz.concat('/mi-portal') ? 'activo' : ''}" href="${raiz}/mi-portal"><i class="bi bi-mortarboard"></i><span>Mis t&iacute;tulos</span></a></li>
+        </c:when>
+        <c:otherwise>
+            <li><a class="nav-item ${uriActual eq raiz.concat('/home') ? 'activo' : ''}" href="${raiz}/home"><i class="bi bi-house-door"></i><span>Home</span></a></li>
+        </c:otherwise>
+    </c:choose>
+    <c:if test="${rolMenu eq 'Administrador General'}">
+        <li><a class="nav-item ${uriActual eq raiz.concat('/universidades') ? 'activo' : ''}" href="${raiz}/universidades"><i class="bi bi-bank"></i><span>Universidades</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/usuarios') ? 'activo' : ''}" href="${raiz}/usuarios"><i class="bi bi-people"></i><span>Usuarios</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/estadisticas') ? 'activo' : ''}" href="${raiz}/estadisticas"><i class="bi bi-bar-chart-line"></i><span>Estad&iacute;sticas</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/auditoria') ? 'activo' : ''}" href="${raiz}/auditoria"><i class="bi bi-journal-text"></i><span>Auditor&iacute;a</span></a></li>
+    </c:if>
+    <c:if test="${rolMenu eq 'Administrador Local'}">
+        <li><a class="nav-item ${uriActual eq raiz.concat('/universidades') ? 'activo' : ''}" href="${raiz}/universidades"><i class="bi bi-building"></i><span>Mi universidad</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/usuarios') ? 'activo' : ''}" href="${raiz}/usuarios"><i class="bi bi-people"></i><span>Usuarios</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/titulos') ? 'activo' : ''}" href="${raiz}/titulos"><i class="bi bi-patch-check"></i><span>T&iacute;tulos</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/estadisticas') ? 'activo' : ''}" href="${raiz}/estadisticas"><i class="bi bi-bar-chart-line"></i><span>Estad&iacute;sticas</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/auditoria') ? 'activo' : ''}" href="${raiz}/auditoria"><i class="bi bi-journal-text"></i><span>Auditor&iacute;a</span></a></li>
+    </c:if>
+    <c:if test="${rolMenu eq 'Secretario'}">
+        <li><a class="nav-item ${uriActual eq raiz.concat('/graduados') ? 'activo' : ''}" href="${raiz}/graduados"><i class="bi bi-person-vcard"></i><span>Graduados</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/graduados/carga-masiva') ? 'activo' : ''}" href="${raiz}/graduados/carga-masiva"><i class="bi bi-cloud-arrow-up"></i><span>Carga masiva</span></a></li>
+        <li><a class="nav-item ${uriActual eq raiz.concat('/titulos') ? 'activo' : ''}" href="${raiz}/titulos"><i class="bi bi-patch-check"></i><span>T&iacute;tulos</span></a></li>
+    </c:if>
+    <c:if test="${rolMenu eq 'Rector'}">
+        <li><a class="nav-item ${uriActual eq raiz.concat('/titulos') ? 'activo' : ''}" href="${raiz}/titulos"><i class="bi bi-patch-check"></i><span>T&iacute;tulos</span></a></li>
+    </c:if>
+    <li class="nav-etiqueta">Cuenta</li>
+    <li><a class="nav-item ${uriActual eq raiz.concat('/perfil') ? 'activo' : ''}" href="${raiz}/perfil"><i class="bi bi-person-circle"></i><span>Perfil</span></a></li>
+    <li><a class="nav-item nav-salir" href="${raiz}/perfil#cerrar-sesion"><i class="bi bi-box-arrow-left"></i><span>Cerrar sesi&oacute;n</span></a></li>
+</ul>

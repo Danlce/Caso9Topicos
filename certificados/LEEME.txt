@@ -1,0 +1,38 @@
+CERTIFICADO DE FIRMA DIGITAL - SOLO PARA PRUEBAS (HU-09-03)
+============================================================
+
+firma-rector-prueba.p12  Almacen PKCS#12 con la clave privada y el certificado
+                         autofirmado del Rector. Lo usa la aplicacion para firmar
+                         el PDF de cada titulo (firma PAdES, SHA-256 con RSA 3072).
+firma-rector-prueba.cer  Solo el certificado publico (sin clave privada). Tambien
+                         se descarga desde el portal: /verificar/certificado.cer
+
+Se generaron con keytool (viene con el JDK):
+
+  keytool -genkeypair -alias rector -keyalg RSA -keysize 3072 -sigalg SHA256withRSA ^
+    -validity 730 -storetype PKCS12 -keystore certificados\firma-rector-prueba.p12 ^
+    -storepass Titulos-Prueba-2026 ^
+    -dname "CN=Rectoria - Sistema Digital de Titulos (CERTIFICADO DE PRUEBA), OU=Grupo 5 Caso 9, O=Universidad Tecnologica de Panama, L=Panama, C=PA" ^
+    -ext "KeyUsage=digitalSignature,nonRepudiation"
+
+  keytool -exportcert -rfc -alias rector -keystore certificados\firma-rector-prueba.p12 ^
+    -storepass Titulos-Prueba-2026 -file certificados\firma-rector-prueba.cer
+
+Ver el certificado:
+  keytool -list -v -keystore certificados\firma-rector-prueba.p12 -storepass Titulos-Prueba-2026
+
+Configuracion (application.properties o variables de entorno):
+  FIRMA_KEYSTORE  ruta del .p12        (por defecto certificados/firma-rector-prueba.p12)
+  FIRMA_CLAVE     clave del .p12
+  FIRMA_ALIAS     alias de la clave    (por defecto rector)
+Si el archivo no existe, la aplicacion arranca igual y emite los PDF sin firma digital.
+
+IMPORTANTE
+- Es un certificado de PRUEBA: la clave esta en el repositorio a proposito para que
+  el equipo pueda correr el proyecto. NO sirve para titulos reales.
+- Adobe Reader mostrara la firma como "identidad desconocida" porque nadie la emitio
+  (es autofirmada). Para que aparezca como confiable: abrir el PDF > panel de firmas >
+  Propiedades de la firma > Mostrar certificado > Confianza > Agregar a certificados de confianza.
+- En produccion se usaria un certificado emitido por una autoridad certificadora
+  reconocida (por ejemplo, firma electronica calificada) y la clave fuera del repositorio
+  (variable de entorno o un HSM).

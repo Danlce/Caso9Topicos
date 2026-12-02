@@ -1,0 +1,30 @@
+CALIDAD, SEGURIDAD Y CI/CD - CASO 9
+===================================
+(Detalle completo y resultados: docs\PRUEBAS_Y_METRICAS.md)
+
+0) PRUEBAS DEL SERVIDOR + COBERTURA (MockMvc, H2)
+     .\mvnw.cmd test
+   Resultado: target\surefire-reports\   Cobertura: target\site\jacoco\index.html
+
+1) CALIDAD - Selenium (Chrome)   src/test/java/.../selenium/CalidadSeleniumTest.java
+     .\mvnw.cmd test -Pselenium                               (sin ventana)
+     .\mvnw.cmd test -Pselenium "-Dselenium.visible=true"     (viendo el navegador)
+   Levanta el sitio solo (H2, puerto aleatorio): 20 pruebas con los cinco roles (flujos de las HU,
+   devolucion y firma, compartir, Perfil, carga masiva con vista previa, titular a todos, facultad
+   con rector nuevo, aislamiento entre universidades, frontend), tiempos de carga y usabilidad.
+   Resultado y capturas en target\selenium\.
+
+2) SEGURIDAD - OWASP ZAP (Docker)   seguridad\zap\
+     powershell -ExecutionPolicy Bypass -File seguridad\zap\escanear_zap.ps1 [-Puerto 8080]
+   Una pasada por rol (Secretario y Administrador Local): spider + pasivo + activo.
+   Reportes: seguridad\zap\zap-reporte-secretario.* y zap-reporte-admin-local.*
+   OJO: el escaneo activo deja datos basura; correrlo contra una base de prueba.
+
+3) METRICAS ISO/IEC 25010 contra el sitio corriendo (crea sus datos y los borra al final)
+     metricas\medir_metricas.bat [http://localhost:8080]    -> metricas\resultado_metricas.txt
+     metricas\escaneo_puertos.bat [8080]                    -> nmap (superficie de ataque)
+
+4) CI/CD - GitLab CI   .gitlab-ci.yml
+   build (war) -> test (+ cobertura JaCoCo) -> calidad (selenium, metricas_iso25010)
+   -> security (zap por rol) -> deploy (solo main)
+   Corre solo al hacer push a GitLab; resultados en Build -> Pipelines.

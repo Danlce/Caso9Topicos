@@ -1,0 +1,190 @@
+# =========================================================
+# Caso 9 - Sistema Digital de Titulos Universitarios (Grupo 5)
+# CI/CD:  build -> test (+ cobertura JaCoCo) -> calidad (Selenium + metricas ISO 25010) -> seguridad (OWASP ZAP por rol) -> deploy
+# =========================================================
+
+stages:
+  - build
+  - test
+  - calidad
+  - security
+  - deploy
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  # Base MySQL que usan los jobs con el sitio levantado
+  MYSQL_DATABASE: titulos
+  MYSQL_ROOT_PASSWORD: root
+  DB_HOST: mysql
+  DB_NAME: titulos
+  DB_USER: root
+  DB_PASSWORD: root
+
+cache:
+  key: maven
+  paths:
+    - .m2/repository
+
+# Levanta MySQL con database/titulos.sql y el sitio empaquetado (target/*.war) en el puerto 8080.
+.sitio_levantado: &sitio_levantado
+  - echo "=== Esperando MySQL ==="
+  - until mysql -h mysql -u root -proot -e "SELECT 1" >/dev/null 2>&1; do sleep 2; done
+  - mysql -h mysql -u root -proot titulos < database/titulos.sql
+  - echo "=== Iniciando el sitio ==="
+  - java -jar target/*.war $SITIO_ARGS > spring.log 2>&1 &
+  - |
+    for i in $(seq 1 90); do
+      if curl -s -o /dev/null http://localhost:8080/login; then echo "Sitio listo"; break; fi
+      sleep 2
+    done
+  # El sitio debe mostrar pantallas reales (si el empaquetado no trae las JSP, aqui falla)
+  - curl -s http://localhost:8080/login | grep -q "loginForm"
+
+# =========================================================
+# BUILD
+# =========================================================
+
+build:
+  stage: build
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - mvn -B clean package -DskipTests
+    # Las pantallas JSP deben ir dentro del paquete
+    - unzip -l target/*.war | grep -q "WEB-INF/views/login.jsp"
+  artifacts:
+    paths:
+      - target/*.war
+    expire_in: 1 day
+
+# =========================================================
+# TEST - pruebas unitarias y de integracion (MockMvc + H2, y contexto con MySQL)
+# =========================================================
+
+test:
+  stage: test
+  image: maven:3.9-eclipse-temurin-21
+  services:
+    - name: mysql:8.0
+      alias: mysql
+  script:
+    - apt-get update -qq && apt-get install -y -qq default-mysql-client > /dev/null
+    - until mysql -h mysql -u root -proot -e "SELECT 1" >/dev/null 2>&1; do sleep 2; done
+    - mysql -h mysql -u root -proot titulos < database/titulos.sql
+    - mvn -B test
+    # Mantenibilidad: porcentaje de lineas cubiertas por las pruebas (lo lee la expresion "coverage")
+    - |
+      awk -F, 'NR>1 {m+=$8; c+=$9} END {if (m+c>0) printf "Cobertura de lineas: %.1f%%\n", 100*c/(m+c)}' target/site/jacoco/jacoco.csv
+  coverage: '/Cobertura de lineas: \d+\.\d+%/'
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+      coverage_report:
+        coverage_format: jacoco
+        path: target/site/jacoco/jacoco.xml
+    paths:
+      - target/surefire-reports/
+      - target/site/jacoco/
+    expire_in: 1 week
+
+# =========================================================
+# CALIDAD - Selenium (flujos de usuario en Chrome, tiempos de carga, usabilidad)
+# =========================================================
+
+selenium:
+  stage: calidad
+  image: markhobson/maven-chrome:jdk-21
+  script:
+    - mvn -B test -Pselenium
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+    paths:
+      - target/selenium/
+    expire_in: 1 week
+
+# CALIDAD - Metricas ISO/IEC 25010 contra el sitio levantado con MySQL
+metricas_iso25010:
+  stage: calidad
+  image: maven:3.9-eclipse-temurin-21
+  needs: [build]
+  services:
+    - name: mysql:8.0
+      alias: mysql
+  script:
+    - apt-get update -qq && apt-get install -y -qq default-mysql-client curl > /dev/null
+    - *sitio_levantado
+    - java -Dbase=http://localhost:8080 metricas/MedirMetricas.java
+  artifacts:
+    when: always
+    paths:
+      - metricas/resultado_metricas.txt
+      - spring.log
+    expire_in: 1 week
+
+# =========================================================
+# SECURITY - OWASP ZAP (pasivo + activo, con sesion de Administrador)
+# =========================================================
+
+zap:
+  stage: security
+  needs: [build]
+  image:
+    name: ghcr.io/zaproxy/zaproxy:stable
+    entrypoint: [""]
+    docker:
+      user: root
+  services:
+    - name: mysql:8.0
+      alias: mysql
+  script:
+    - apt-get update -qq && apt-get install -y -qq openjdk-21-jre-headless default-mysql-client curl > /dev/null
+    - *sitio_levantado
+    # Una pasada por rol: cada uno ve pantallas distintas (cuentas de ejemplo de database/titulos.sql)
+    - mkdir -p /zap/wrk
+    - |
+      ALTAS=0
+      for ROL in "secretario@gmail.com:zap-reporte-secretario" "local@gmail.com:zap-reporte-admin-local"; do
+        CORREO="${ROL%%:*}"; REPORTE="${ROL##*:}"
+        rm -f cookies.txt
+        curl -s -c cookies.txt -d "correo=$CORREO&password=1234556aA." http://localhost:8080/login -o /dev/null
+        SESION=$(awk '/JSESSIONID/ {print $7}' cookies.txt)
+        # ZAP no reemplaza variables dentro de las reglas: se genera el plan con los valores
+        sed -e "s#\${SITIO}#http://localhost:8080#g" -e "s#\${SESION}#$SESION#g" -e "s#\${REPORTE}#$REPORTE#g" \
+            seguridad/zap/plan-zap.yaml > /zap/wrk/plan-zap.yaml
+        /zap/zap.sh -cmd -autorun /zap/wrk/plan-zap.yaml || true
+        cp /zap/wrk/$REPORTE.* .
+        N=$(grep -o '"riskcode": *"3"' $REPORTE.json | wc -l)
+        echo "$REPORTE: alertas de riesgo alto: $N"
+        ALTAS=$((ALTAS + N))
+      done
+      # Falla si ZAP encuentra alertas de riesgo Alto
+      test "$ALTAS" -eq 0
+  variables:
+    # El escaneo activo hace miles de solicitudes: sin el limite por minuto no recibe 429
+    SITIO_ARGS: "--app.seguridad.limite-portal-por-minuto=100000 --app.seguridad.limite-login-por-minuto=100000"
+  allow_failure: true   # mientras se corrigen los hallazgos, no bloquea el deploy
+  artifacts:
+    when: always
+    paths:
+      - zap-reporte-*.html
+      - zap-reporte-*.json
+      - zap-reporte-*.md
+      - spring.log
+    expire_in: 1 week
+
+# =========================================================
+# DEPLOY
+# =========================================================
+
+deploy:
+  stage: deploy
+  image: alpine:latest
+  needs: [build, test, selenium]
+  script:
+    - echo "Deploy de la aplicacion (paquete target/*.war)"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'

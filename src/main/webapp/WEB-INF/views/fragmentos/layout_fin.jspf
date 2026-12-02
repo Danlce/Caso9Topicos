@@ -1,0 +1,16 @@
+<%-- Cierra el panel abierto por layout_inicio.jspf y agrega el pie de pagina (sin menu). --%>
+        </div>
+        <footer class="app-footer">
+            <p>&copy; 2026 SIVETU &middot; Equipo Maravilla. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+</div>
+<script>
+    // Barra lateral en pantallas peque&ntilde;as
+    (function () {
+        var b = document.getElementById("botonMenu"), f = document.getElementById("fondoBarra");
+        if (!b) return;
+        b.addEventListener("click", function () { document.body.classList.toggle("sidebar-abierta"); });
+        f.addEventListener("click", function () { document.body.classList.remove("sidebar-abierta"); });
+    })();
+</script>

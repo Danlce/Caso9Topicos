@@ -1,0 +1,72 @@
+# OWASP ZAP - Plan de automatizacion del Caso 9 (Sistema Digital de Titulos Universitarios)
+# Escaneo con la sesion de un rol: spider + escaneo pasivo + escaneo activo + reportes.
+# Se corre una vez por rol (Secretario y Administrador Local), porque cada uno ve pantallas distintas.
+# ${SITIO}, ${SESION} (JSESSIONID del rol) y ${REPORTE} (nombre del reporte) se reemplazan antes de correrlo
+# (ver seguridad/zap/escanear_zap.ps1 y el job "zap" de .gitlab-ci.yml).
+env:
+  contexts:
+    - name: caso9
+      urls:
+        - ${SITIO}
+      includePaths:
+        - "${SITIO}.*"
+      excludePaths:
+        - ".*/logout.*"          # no cerrar la sesion del escaneo
+        - ".*/login.*"           # un login nuevo reemplazaria la sesion del escaneo
+        - '.*[.](css|js|png|ico)$'
+  parameters:
+    failOnError: true
+    progressToStdout: true
+jobs:
+  - type: replacer                # agrega la cookie de sesion a cada peticion
+    rules:
+      - description: sesion-admin
+        matchType: req_header
+        matchString: Cookie
+        matchRegex: false
+        replacementString: "JSESSIONID=${SESION}"
+  - type: requestor               # paginas que el spider no encuentra solo
+    requests:
+      - url: "${SITIO}/home"
+      - url: "${SITIO}/titulos"
+      - url: "${SITIO}/graduados"
+      - url: "${SITIO}/graduados/carga-masiva"
+      - url: "${SITIO}/universidades"
+      - url: "${SITIO}/estadisticas"
+      - url: "${SITIO}/usuarios"
+      - url: "${SITIO}/auditoria"
+      - url: "${SITIO}/perfil"
+      - url: "${SITIO}/verificar"
+      - url: "${SITIO}/verificar?codigo=A1B2C3D4E5F60718293A4B5C6D7E8F90"
+      - url: "${SITIO}/api/publico/titulos/A1B2C3D4E5F60718293A4B5C6D7E8F90"
+  - type: spider
+    parameters:
+      context: caso9
+      maxDuration: 3
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: activeScan
+    parameters:
+      context: caso9
+      maxScanDurationInMins: 15
+      maxRuleDurationInMins: 2
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk
+      reportFile: ${REPORTE}.html
+      reportTitle: "OWASP ZAP - Caso 9 Titulos Universitarios (${REPORTE})"
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: ${REPORTE}.json
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk
+      reportFile: ${REPORTE}.md
